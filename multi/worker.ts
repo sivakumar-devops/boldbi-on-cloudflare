@@ -289,6 +289,23 @@ abstract class BoldServiceContainer extends BoldContainer {
     }
   }
 
+  async downloadApplicationLogs(): Promise<Response> {
+    const container = this.ctx.container;
+    if (!container?.running) return new Response("Container is not running.", { status: 503 });
+
+    const process = await container.exec(["tar", "-czf", "-", "-C", "/application/app_data", "logs"]);
+    const { exitCode, stdout } = await process.output();
+    if (exitCode !== 0) return new Response("Could not archive the application logs.", { status: 502 });
+
+    return new Response(new Uint8Array(stdout), {
+      headers: {
+        "Content-Type": "application/gzip",
+        "Content-Disposition": 'attachment; filename="boldbi-application-logs.tar.gz"',
+        "Cache-Control": "private, no-store",
+      },
+    });
+  }
+
   // Stops the container so the next request starts a fresh one (re-writes local_service_url.json, re-reads env).
   async restartContainer(): Promise<boolean> {
     if (!this.ctx.container?.running) return false;
@@ -571,6 +588,12 @@ async function handleDiag(path: string, url: URL, env: MultiEnv, colo?: string):
   const from = url.searchParams.get("from") ?? "";
   if (!OUTBOUND_HOSTS.includes(from)) return Response.json({ error: "from must be one of " + OUTBOUND_HOSTS.join(",") }, { status: 400 });
   const n = clampInt(url.searchParams.get("n"), 10, 1, 100);
+
+  if (path === "/_internal/diag/logs.tgz") {
+    const target = internalTarget(env, from) as { downloadApplicationLogs(): Promise<Response> } | undefined;
+    if (!target) return new Response("Service binding unavailable.", { status: 503 });
+    return target.downloadApplicationLogs();
+  }
 
   if (path === "/_internal/diag/logs") {
     const file = url.searchParams.get("file");

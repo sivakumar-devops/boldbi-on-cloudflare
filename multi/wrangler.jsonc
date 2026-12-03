@@ -1,10 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "boldbi-multi",
-  "account_id": "<YOUR_CLOUDFLARE_ACCOUNT_ID>",
+  "name": "boldbi-287457",
+  "account_id": "ce1589d9d07e86f7f95eb9e12c05afac",
   "main": "worker.ts",
   "compatibility_date": "2026-10-16",
   "workers_dev": true,
+  "vars": {
+    "APP_BASE_URL": "https://bi-multi-container.synctester.com",
+    "BOLD_SERVICES_CLOUDFLARE_R2_ROOT_FOLDER_NAME": "r2-boldbi-multi"
+  },
   "observability": {
     "enabled": true
   },
@@ -95,7 +99,7 @@
     },
     {
       "class_name": "BoldMcpContainer",
-      "image": "registry.cloudflare.com/ce1589d9d07e86f7f95eb9e12c05afac/dev-boldbi-mcp-server:17.1.50_11052026_080254_dev",
+      "image": "registry.cloudflare.com/ce1589d9d07e86f7f95eb9e12c05afac/dev-boldbi-mcp-server:17.1.50_10262026_024406",
       "instance_type": "standard-1",
       "max_instances": 1,
       "constraints": { "regions": ["ENAM"] },
